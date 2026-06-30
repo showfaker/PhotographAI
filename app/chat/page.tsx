@@ -1,6 +1,6 @@
 'use client'
 
-import { auth } from '@clerk/nextjs/server'
+import { useUser } from '@clerk/nextjs'
 import { useState, useRef, useEffect } from "react"
 
 type Message = {
@@ -8,11 +8,11 @@ type Message = {
     content: string
 }
 export default function ChatBox() {
+    const { user } = useUser()
     const [msgs, setMsgs] = useState<Message[]>([])
     const [input, setInput] = useState('')
     const [loading, setLoading] = useState(false)
     const bottomRef = useRef<HTMLDivElement>(null)
-    // ✅ 用 ref 保存累积的内容，不受 React 状态更新影响
     const accumulatedContent = useRef<string>('')
 
     useEffect(() => {
@@ -23,9 +23,8 @@ export default function ChatBox() {
         if (!input.trim() || loading) return
 
         const userMsg: Message = { role: 'user', content: input }
-        // 保存当前输入，因为后面要传给 API
         const currentInput = input
-        const { userId } = await auth()
+        const userId = user?.id
         
         // 1. 添加用户消息
         setMsgs(prev => [...prev, userMsg])
