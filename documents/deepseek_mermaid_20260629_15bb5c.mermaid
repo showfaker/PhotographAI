@@ -1,0 +1,14 @@
+sequenceDiagram
+    participant U as 用户
+    participant C as Clerk (认证服务)
+    participant A as Next.js Webhook API
+    participant S as Supabase 数据库
+
+    U->>C: 完成注册 (Sign Up)
+    C->>C: 验证邮箱并创建用户
+    C->>A: 发送 "用户创建" Webhook
+    Note over C,A: POST /api/webhooks/clerk
+    A->>A: 验证 Webhook 签名(安全)
+    A->>S: 插入用户数据 (邮箱、ID等)
+    S-->>A: 返回成功
+    A-->>C: 200 响应 (确认收到)
